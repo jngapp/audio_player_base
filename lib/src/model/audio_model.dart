@@ -2,8 +2,6 @@ import 'package:aio_image_provider/aio_image_provider.dart';
 import 'package:audio_player_base/audio_player_base.dart';
 import 'package:get_it/get_it.dart';
 import 'package:json_annotation/json_annotation.dart';
-import 'package:just_audio/just_audio.dart';
-import 'package:just_audio_background/just_audio_background.dart';
 
 part 'audio_model.g.dart';
 
@@ -123,7 +121,6 @@ class ApbUrlPlayableAudio extends ApbPlayableAudio {
     return ProgressiveAudioSource(Uri.parse(fileUrl!), tag: tag);
   }
 
-  @override
   factory ApbUrlPlayableAudio.fromJson(Map<String, dynamic> json) =>
       _$ApbUrlPlayableAudioFromJson(json);
 
@@ -185,7 +182,6 @@ class ApbFilePlayableAudio extends ApbPlayableAudio {
     return AudioSource.file('${AudioPlayerBase().saveDirectory}/${filePath!}', tag: tag);
   }
 
-  @override
   factory ApbFilePlayableAudio.fromJson(Map<String, dynamic> json) =>
       _$ApbFilePlayableAudioFromJson(json);
 
@@ -253,7 +249,6 @@ class ApbAssetPlayableAudio extends ApbPlayableAudio {
 
   final String assetStr;
 
-  @override
   factory ApbAssetPlayableAudio.fromJson(Map<String, dynamic> json) =>
       _$ApbAssetPlayableAudioFromJson(json);
 
@@ -383,7 +378,6 @@ class ApbYtPlayableAudio extends ApbPlayableAudio {
   @override
   Map<String, dynamic> toJson() => _$ApbYtPlayableAudioToJson(this);
 
-  @override
   factory ApbYtPlayableAudio.fromJson(Map<String, dynamic> json) =>
       _$ApbYtPlayableAudioFromJson(json);
 

@@ -1,5 +1,5 @@
 import 'package:audio_player_base/audio_player_base.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 
 class DraggableScrollablePlayer extends StatefulWidget {

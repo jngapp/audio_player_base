@@ -1,6 +1,6 @@
 import 'package:audio_player_base/audio_player_base.dart';
 import 'package:audio_video_progress_bar/audio_video_progress_bar.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ApbProgressWidget extends StatelessWidget {

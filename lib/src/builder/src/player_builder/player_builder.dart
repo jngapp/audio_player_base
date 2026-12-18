@@ -3,8 +3,7 @@ import 'dart:ui';
 import 'package:aio_image_provider/aio_image_provider.dart';
 import 'package:audio_player_base/audio_player_base.dart';
 import 'package:audio_player_base/src/builder/src/player_builder/draggable_scrollable_player.dart';
-import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_just_marquee/flutter_just_marquee.dart';
 
@@ -108,16 +107,4 @@ class ApbPlayerWidget extends StatelessWidget {
       },
     );
   }
-}
-
-class _BlockVerticalDragGestureRecognizer
-    extends VerticalDragGestureRecognizer {
-  @override
-  void addAllowedPointer(PointerDownEvent event) {
-    super.addAllowedPointer(event);
-    resolve(GestureDisposition.accepted);
-  }
-
-  @override
-  String get debugDescription => 'block-vertical-drag';
 }

@@ -1,10 +1,7 @@
 import 'package:audio_player_base/audio_player_base.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:rxdart/rxdart.dart';
 
-import '../../bloc/apb_player/apb_player_bloc.dart';
-import '../../builder/src/stream_builder.dart';
 
 class ApbSkipWidget extends StatelessWidget {
   final Icon icon;

@@ -1,7 +1,7 @@
 import 'dart:ui';
 
 import 'package:audio_player_base/src/bloc/apb_timer/apb_timer_cubit.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ApbTimerConfig {

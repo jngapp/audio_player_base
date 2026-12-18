@@ -1,5 +1,5 @@
 import 'package:audio_player_base/audio_player_base.dart' show ApbPlayerWidget, percentageFromValueInRange, playerExpandProgress, playerMinHeightPercentage, ApbPlayerBuilderConfig;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ApbPlayerWrapper extends StatelessWidget {
   const ApbPlayerWrapper({
