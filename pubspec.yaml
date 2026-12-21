@@ -27,7 +27,10 @@ dependencies:
   http: ^1.4.0
   flutter_just_marquee: ^1.0.1
   aio_image_provider:
-    path: ../aio_image_provider
+    git:
+      url: https://github.com/jngapp/aio_image_provider
+      ref: ^0.0.1
+    # path: ../../packages/aio_image_provider
 
   material_ui: ^1.14.0
 dev_dependencies:
