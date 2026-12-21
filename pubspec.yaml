@@ -1,6 +1,6 @@
 name: audio_player_base
 description: "A package for common audio player usage. Integrate with (just_audio)"
-version: 0.0.1
+version: 0.0.2
 homepage: ''
 publish_to: 'none'
 
@@ -12,9 +12,17 @@ dependencies:
   flutter:
     sdk: flutter
   just_audio:
-    path: ../../just_audio/just_audio
+    git:
+      url: https://github.com/jngapp/just_audio
+      path: just_audio
+      ref: ^0.10.6
+    # path: ../../just_audio/just_audio
   just_audio_background:
-    path: ../../just_audio/just_audio_background
+    git:
+      url: https://github.com/jngapp/just_audio
+      path: just_audio_background
+      ref: ^0.0.1-beta.17
+    # path: ../../just_audio/just_audio_background
   flutter_bloc: ^9.1.1
   equatable: ^2.0.7
   rxdart: ^0.28.0

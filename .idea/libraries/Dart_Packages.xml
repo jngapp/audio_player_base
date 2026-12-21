@@ -12,7 +12,7 @@
         <entry key="aio_image_provider">
           <value>
             <list>
-              <option value="$PROJECT_DIR$/../aio_image_provider/lib" />
+              <option value="$USER_HOME$/AppData/Local/Pub/Cache/git/aio_image_provider-2701b63cf2066a4fbb69739d1f000bc3ba44ecbd//lib" />
             </list>
           </value>
         </entry>
@@ -481,14 +481,14 @@
         <entry key="just_audio">
           <value>
             <list>
-              <option value="$PROJECT_DIR$/../../just_audio/just_audio/lib" />
+              <option value="$USER_HOME$/AppData/Local/Pub/Cache/git/just_audio-6de975e0d989a514ca7853eecbfc9db3eb18d6eb/just_audio/lib" />
             </list>
           </value>
         </entry>
         <entry key="just_audio_background">
           <value>
             <list>
-              <option value="$PROJECT_DIR$/../../just_audio/just_audio_background/lib" />
+              <option value="$USER_HOME$/AppData/Local/Pub/Cache/git/just_audio-6de975e0d989a514ca7853eecbfc9db3eb18d6eb/just_audio_background/lib" />
             </list>
           </value>
         </entry>
@@ -912,9 +912,9 @@
       <root url="file://$PROJECT_DIR$/../../../../../.SDK/flutter/packages/flutter/lib" />
       <root url="file://$PROJECT_DIR$/../../../../../.SDK/flutter/packages/flutter_localizations/lib" />
       <root url="file://$PROJECT_DIR$/../../../../../.SDK/flutter/packages/flutter_web_plugins/lib" />
-      <root url="file://$PROJECT_DIR$/../../just_audio/just_audio/lib" />
-      <root url="file://$PROJECT_DIR$/../../just_audio/just_audio_background/lib" />
-      <root url="file://$PROJECT_DIR$/../aio_image_provider/lib" />
+      <root url="file://$USER_HOME$/AppData/Local/Pub/Cache/git/aio_image_provider-2701b63cf2066a4fbb69739d1f000bc3ba44ecbd//lib" />
+      <root url="file://$USER_HOME$/AppData/Local/Pub/Cache/git/just_audio-6de975e0d989a514ca7853eecbfc9db3eb18d6eb/just_audio/lib" />
+      <root url="file://$USER_HOME$/AppData/Local/Pub/Cache/git/just_audio-6de975e0d989a514ca7853eecbfc9db3eb18d6eb/just_audio_background/lib" />
       <root url="file://$USER_HOME$/AppData/Local/Pub/Cache/hosted/pub.dev/_fe_analyzer_shared-82.0.0/lib" />
       <root url="file://$USER_HOME$/AppData/Local/Pub/Cache/hosted/pub.dev/analyzer-7.4.4/lib" />
       <root url="file://$USER_HOME$/AppData/Local/Pub/Cache/hosted/pub.dev/android_file_picker-2.4.1/lib" />

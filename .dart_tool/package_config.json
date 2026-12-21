@@ -9,7 +9,7 @@
     },
     {
       "name": "aio_image_provider",
-      "rootUri": "../../aio_image_provider",
+      "rootUri": "file:///C:/Users/Jonathan%20Nguyen/AppData/Local/Pub/Cache/git/aio_image_provider-2701b63cf2066a4fbb69739d1f000bc3ba44ecbd/",
       "packageUri": "lib/",
       "languageVersion": "3.7"
     },
@@ -411,13 +411,13 @@
     },
     {
       "name": "just_audio",
-      "rootUri": "../../../just_audio/just_audio",
+      "rootUri": "file:///C:/Users/Jonathan%20Nguyen/AppData/Local/Pub/Cache/git/just_audio-6de975e0d989a514ca7853eecbfc9db3eb18d6eb/just_audio",
       "packageUri": "lib/",
       "languageVersion": "3.6"
     },
     {
       "name": "just_audio_background",
-      "rootUri": "../../../just_audio/just_audio_background",
+      "rootUri": "file:///C:/Users/Jonathan%20Nguyen/AppData/Local/Pub/Cache/git/just_audio-6de975e0d989a514ca7853eecbfc9db3eb18d6eb/just_audio_background",
       "packageUri": "lib/",
       "languageVersion": "3.6"
     },
