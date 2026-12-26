@@ -1,6 +1,6 @@
 name: audio_player_base
 description: "A package for common audio player usage. Integrate with (just_audio)"
-version: 0.0.2
+version: 0.0.3
 homepage: ''
 publish_to: 'none'
 

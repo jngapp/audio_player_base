@@ -102,6 +102,7 @@ class _ApbReactiveProgressWidgetState extends State<ApbReactiveProgressWidget> {
                     SizedBox(
                       height: 3,
                       child: ProgressBar(
+                        progressBarColor: Theme.of(context).colorScheme.onSurface,
                         progress: currentPosition,
                         total: duration ?? Duration.zero,
                         onSeek: null,
@@ -109,6 +110,7 @@ class _ApbReactiveProgressWidgetState extends State<ApbReactiveProgressWidget> {
                         barHeight: 5,
                         timeLabelLocation: TimeLabelLocation.none,
                         timeLabelType: TimeLabelType.remainingTime,
+                        timeLabelTextStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                       ),
                     ),
                   ProgressBar(
@@ -124,9 +126,10 @@ class _ApbReactiveProgressWidgetState extends State<ApbReactiveProgressWidget> {
                     thumbColor: isDragging ? null : Colors.transparent,
                     thumbGlowRadius: isDragging ? 2 : 0,
                     barHeight: isDragging ? 8 : 30,
-                    progressBarColor: isDragging ? null : Colors.transparent,
+                    progressBarColor: isDragging ? Theme.of(context).colorScheme.onSurface : Colors.transparent,
                     baseBarColor: isDragging ? null : Colors.transparent,
                     bufferedBarColor: isDragging ? null : Colors.transparent,
+                    timeLabelTextStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface),
                     onDragStart: (details) {
                       setState(() {
                         isDragging = true;
@@ -144,7 +147,6 @@ class _ApbReactiveProgressWidgetState extends State<ApbReactiveProgressWidget> {
                       });
                     },
                     timeLabelLocation: TimeLabelLocation.none,
-                    timeLabelType: TimeLabelType.remainingTime,
                   ),
                 ],
               ),
@@ -157,6 +159,7 @@ class _ApbReactiveProgressWidgetState extends State<ApbReactiveProgressWidget> {
               barHeight: 0,
               timeLabelLocation: TimeLabelLocation.sides,
               timeLabelType: TimeLabelType.remainingTime,
+              timeLabelTextStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface)
             ),
           ],
         );
