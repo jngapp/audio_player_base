@@ -15,13 +15,13 @@ dependencies:
     git:
       url: https://github.com/jngapp/just_audio
       path: just_audio
-      ref: ^0.10.6
+      ref: '0.10.6'
     # path: ../../just_audio/just_audio
   just_audio_background:
     git:
       url: https://github.com/jngapp/just_audio
       path: just_audio_background
-      ref: ^0.0.1-beta.17
+      ref: '0.0.1-beta.17'
     # path: ../../just_audio/just_audio_background
   flutter_bloc: ^9.1.1
   equatable: ^2.0.7
@@ -37,7 +37,7 @@ dependencies:
   aio_image_provider:
     git:
       url: https://github.com/jngapp/aio_image_provider
-      ref: ^0.0.1
+      ref: '0.0.1'
     # path: ../../packages/aio_image_provider
 
   material_ui: ^1.14.0
