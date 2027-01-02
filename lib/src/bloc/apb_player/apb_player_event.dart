@@ -101,6 +101,13 @@ class ApbSetShuffleModeEvent extends ApbPlayerEvent {
   List<Object?> get props => [enabled];
 }
 
+class _ApbRecoveryUpdate extends ApbPlayerEvent {
+  final int generation;
+  final ApbRecoveryStatus status;
+
+  const _ApbRecoveryUpdate(this.generation, this.status);
+}
+
 class ApbInitStartUpEvent extends ApbPlayerEvent {
   const ApbInitStartUpEvent();
 }

@@ -66,6 +66,9 @@ class ApbActiveStreamBuilder<T> extends StatelessWidget {
           case ApbPlayerStateStatus.startUp:
             return startUpBuilder?.call(context, state.initialAudio!) ?? defaultBuilder(context);
           case ApbPlayerStateStatus.loading:
+            if (state.playerStream == null || state.playlist == null || state.initialAudio == null) {
+              return defaultBuilder(context);
+            }
             return loadingBuilder(context, state.playerStream!, state.playlist!, state.initialAudio!);
           case ApbPlayerStateStatus.playing:
             return ApbCustomStreamBuilder<int>(
@@ -137,8 +140,9 @@ class ApbPlayerStreamBuilder extends StatelessWidget {
         if(state.shouldHide == true) {
           return SizedBox.shrink();
         }
-        else if (state.status == ApbPlayerStateStatus.playing ||
-            state.status == ApbPlayerStateStatus.loading) {
+        else if ((state.status == ApbPlayerStateStatus.playing ||
+            state.status == ApbPlayerStateStatus.loading) &&
+            state.playerStream != null && state.playlist != null) {
           return ApbCustomStreamBuilder<int>(
               defaultBuilder: (context) => SizedBox.shrink(),
               stream: state.playerStream!.currentIndexStream,

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 import 'package:audio_player_base/src/model/audio_model.dart';
 import 'package:audio_player_base/src/player/audio_player_handler.dart';
+import 'package:audio_player_base/src/player/recovering_playback.dart';
 import 'package:audio_player_base/src/repository/src/audio_provider.dart';
 import 'package:audio_player_base/src/repository/src/playlist_provider.dart';
 import 'package:flutter/foundation.dart';
@@ -18,8 +19,32 @@ class ApbPlayerBloc extends HydratedBloc<ApbPlayerEvent, ApbPlayerState> {
   final ApbAudioProvider audioProvider;
   final ApbAudioPlayerHandler _audioPlayerService = ApbAudioPlayerHandler();
 
-  ApbPlayerBloc({required this.playlistProvider, required this.audioProvider})
+  ApbRecoveringPlayback? _recovery;
+  int _selection = 0;
+
+  ApbPlayerBloc({required this.playlistProvider, required this.audioProvider,
+    ApbPlaybackRecoveryConfig? playbackRecovery})
     : super(const ApbPlayerState(status: ApbPlayerStateStatus.idle)) {
+    if (playbackRecovery != null) {
+      _recovery = ApbRecoveringPlayback(
+        handler: _audioPlayerService,
+        config: playbackRecovery,
+        onChanged: (generation, status) {
+          if (!isClosed) add(_ApbRecoveryUpdate(generation, status));
+        },
+      );
+    }
+    on<_ApbRecoveryUpdate>((event, emit) {
+      if (event.generation != _recovery?.generation) return;
+      final status = switch (event.status) {
+        ApbRecoveryStatus.loading => ApbPlayerStateStatus.loading,
+        ApbRecoveryStatus.ready => ApbPlayerStateStatus.playing,
+        ApbRecoveryStatus.failed => ApbPlayerStateStatus.error,
+        ApbRecoveryStatus.stopped => ApbPlayerStateStatus.stopped,
+      };
+      emit(state.copyWith(status: status, playerStream: _audioPlayerService.psStream,
+          clearPlayerStream: _audioPlayerService.psStream == null));
+    });
     on<ApbPlayPlaylistEvent>(_onPlayPlaylist);
     on<ApbPlayAudioEvent>(_onPlayAudio);
     on<ApbPauseEvent>(_onPause);
@@ -68,7 +93,7 @@ class ApbPlayerBloc extends HydratedBloc<ApbPlayerEvent, ApbPlayerState> {
     Emitter<ApbPlayerState> emit,
   ) async {
     final lastPlayedAudio = await audioProvider.getLastPlayed();
-    if (lastPlayedAudio != null) {
+    if (lastPlayedAudio != null && (_recovery == null || state.status == ApbPlayerStateStatus.idle)) {
       emit(
         state.copyWith(
           status: ApbPlayerStateStatus.startUp,
@@ -112,6 +137,11 @@ class ApbPlayerBloc extends HydratedBloc<ApbPlayerEvent, ApbPlayerState> {
     LoopMode? loopMode,
     bool shouldHide = false,
   }) async {
+    if (_recovery != null) {
+      await _handleRecoverablePlay(emit, audio: audio, playlist: playlist,
+          shouldShuffle: shouldShuffle, loopMode: loopMode, shouldHide: shouldHide);
+      return;
+    }
     try {
       emit(state.copyWith(shouldHide: shouldHide));
       await _audioPlayerService.init();
@@ -214,10 +244,62 @@ class ApbPlayerBloc extends HydratedBloc<ApbPlayerEvent, ApbPlayerState> {
     }
   }
 
+  Future<void> _handleRecoverablePlay(
+    Emitter<ApbPlayerState> emit, {
+    ApbPlayableAudio? audio,
+    ApbPlayablePlaylist? playlist,
+    bool shouldShuffle = false,
+    LoopMode? loopMode,
+    bool shouldHide = false,
+  }) async {
+    final selection = ++_selection;
+    _recovery!.supersede();
+    emit(state.copyWith(status: ApbPlayerStateStatus.loading, shouldHide: shouldHide,
+        clearPlayerStream: true));
+    try {
+      if (playlist == null && audio != null) {
+        audio = await audioProvider.get(audio.id!).timeout(const Duration(seconds: 5));
+        if (selection != _selection || emit.isDone) return;
+        playlist = await playlistProvider.get(audio.playlistId!).timeout(const Duration(seconds: 5));
+      }
+      if (selection != _selection || emit.isDone) return;
+      final tracks = List<ApbPlayableAudio>.of(playlist?.audios ?? []);
+      if (tracks.isEmpty) throw StateError('Playback queue is empty');
+      final index = audio == null ? (shouldShuffle ? Random().nextInt(tracks.length) : 0)
+          : tracks.indexWhere((track) => track.id == audio!.id);
+      if (index < 0) throw StateError('Selected track is not in the queue');
+      audio = tracks[index];
+      var position = audio.position ?? Duration.zero;
+      if (audio.duration != null && position + const Duration(seconds: 10) >= audio.duration!) {
+        position = Duration.zero;
+      }
+      emit(state.copyWith(initialAudio: audio, playlist: playlist));
+      await _recovery!.start(tracks: tracks, index: index, position: position,
+          speed: state.speed, loop: loopMode ?? state.loopMode,
+          shuffle: shouldShuffle || state.shuffleModeEnabled);
+    } catch (_) {
+      if (selection == _selection && !emit.isDone) {
+        emit(state.copyWith(status: ApbPlayerStateStatus.error));
+      }
+    }
+  }
+
+  @override
+  Future<void> close() async {
+    _selection++;
+    await _recovery?.close();
+    return super.close();
+  }
+
   Future<void> _onPause(
     ApbPauseEvent event,
     Emitter<ApbPlayerState> emit,
   ) async {
+    if (_recovery != null) {
+      _selection++;
+      await _recovery!.pause();
+      return;
+    }
     await _audioPlayerService.audioPlayer!.pause();
   }
 
@@ -225,6 +307,10 @@ class ApbPlayerBloc extends HydratedBloc<ApbPlayerEvent, ApbPlayerState> {
     ApbResumeEvent event,
     Emitter<ApbPlayerState> emit,
   ) async {
+    if (_recovery != null) {
+      await _recovery!.resume();
+      return;
+    }
     await _audioPlayerService.audioPlayer!.play();
   }
 
@@ -232,17 +318,31 @@ class ApbPlayerBloc extends HydratedBloc<ApbPlayerEvent, ApbPlayerState> {
     ApbStopPlayerEvent event,
     Emitter<ApbPlayerState> emit,
   ) async {
+    if (_recovery != null) {
+      _selection++;
+      await _recovery!.stop();
+      return;
+    }
     await _audioPlayerService.dispose();
     emit(state.copyWith(status: ApbPlayerStateStatus.stopped));
   }
 
   Future<void> _onSeek(ApbSeekEvent event, Emitter<ApbPlayerState> emit) async {
+    if (_recovery != null) {
+      await _recovery!.seek(event.position);
+      return;
+    }
     await _audioPlayerService.audioPlayer!.seek(event.position);
   }
 
   Future<void> _onSkip(ApbSkipEvent event, Emitter<ApbPlayerState> emit) async {
     Duration audioDuration = event.duration;
     Duration skipPos = event.position + event.skipDuration;
+    if (_recovery != null) {
+      await _recovery!.seek(skipPos < Duration.zero ? Duration.zero
+          : skipPos > audioDuration ? audioDuration : skipPos);
+      return;
+    }
     if (skipPos < audioDuration && skipPos > const Duration(seconds: 0)) {
       await _audioPlayerService.audioPlayer!.seek(skipPos);
     } else if (skipPos > audioDuration) {
@@ -253,10 +353,20 @@ class ApbPlayerBloc extends HydratedBloc<ApbPlayerEvent, ApbPlayerState> {
   }
 
   Future<void> _onNext(ApbNextEvent event, Emitter<ApbPlayerState> emit) async {
+    if (_recovery != null) {
+      final index = _audioPlayerService.audioPlayer?.nextIndex;
+      if (index != null) await _recovery!.seek(Duration.zero, index: index);
+      return;
+    }
     await _audioPlayerService.audioPlayer!.seekToNext();
   }
 
   Future<void> _onPrev(ApbPrevEvent event, Emitter<ApbPlayerState> emit) async {
+    if (_recovery != null) {
+      final index = _audioPlayerService.audioPlayer?.previousIndex;
+      if (index != null) await _recovery!.seek(Duration.zero, index: index);
+      return;
+    }
     await _audioPlayerService.audioPlayer!.seekToPrevious();
   }
 
@@ -288,6 +398,10 @@ class ApbPlayerBloc extends HydratedBloc<ApbPlayerEvent, ApbPlayerState> {
     ApbReplayEvent event,
     Emitter<ApbPlayerState> emit,
   ) async {
+    if (_recovery != null) {
+      await _recovery!.seek(Duration.zero, index: 0);
+      return;
+    }
     await _audioPlayerService.audioPlayer!.seek(
       const Duration(seconds: 0),
       index: 0,

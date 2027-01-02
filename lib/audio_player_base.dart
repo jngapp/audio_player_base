@@ -12,6 +12,7 @@ import 'audio_player_base.dart';
 export 'src/builder/builder.dart';
 export 'src/model/audio_model.dart';
 export 'src/player/audio_player_handler.dart';
+export 'src/player/recovering_playback.dart' show ApbPlaybackRecoveryConfig;
 export 'src/service/yt_service.dart';
 export 'src/component/component.dart';
 export 'src/repository/repository.dart';
@@ -39,6 +40,7 @@ class AudioPlayerBase {
     required ApbPlaylistProvider playlistProvider,
     required ApbAudioProvider audioProvider,
     ApbIYtExplodeProvider? ytExplodeProvider,
+    ApbPlaybackRecoveryConfig? playbackRecovery,
   }) async {
 
     if (saveDirectory != null) {
@@ -58,8 +60,13 @@ class AudioPlayerBase {
     GetIt.I.registerLazySingleton<ApbAudioPlayerHandler>(
       () => ApbAudioPlayerHandler(),
     );
-    GetIt.I.registerLazySingleton<ApbTimerCubit>(() => ApbTimerCubit());
-    GetIt.I.registerLazySingleton<ApbPlayerBloc>(() => ApbPlayerBloc(playlistProvider: playlistProvider, audioProvider: audioProvider));
+    GetIt.I.registerLazySingleton<ApbTimerCubit>(() => ApbTimerCubit(
+      onExpired: playbackRecovery == null ? null : () {
+        GetIt.I<ApbTimerCubit>().stopTimer();
+        pause();
+      },
+    ));
+    GetIt.I.registerLazySingleton<ApbPlayerBloc>(() => ApbPlayerBloc(playlistProvider: playlistProvider, audioProvider: audioProvider, playbackRecovery: playbackRecovery));
     HydratedBloc.storage = await HydratedStorage.build(
       storageDirectory:
           kIsWeb
@@ -109,7 +116,11 @@ class AudioPlayerBase {
                 ) <=
                 0) {
               GetIt.I<ApbTimerCubit>().stopTimer();
-              GetIt.I<ApbAudioPlayerHandler>().audioPlayer?.pause();
+              if (playbackRecovery != null) {
+                pause();
+              } else {
+                GetIt.I<ApbAudioPlayerHandler>().audioPlayer?.pause();
+              }
             }
           }
         });

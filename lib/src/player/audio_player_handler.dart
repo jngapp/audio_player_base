@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:audio_player_base/audio_player_base.dart';
 import 'package:http/http.dart' as http;
 import 'package:rxdart/rxdart.dart';
@@ -62,7 +64,35 @@ class ApbAudioPlayerHandler {
   final List<ApbPlayableAudio> _playlist = [];
   ApbPlayerStateStream? _psStream;
 
-  ApbAudioPlayerHandler._internal();
+  final AudioPlayer Function() _playerFactory;
+
+  ApbAudioPlayerHandler._internal()
+      : _playerFactory = (() => AudioPlayer(useProxyForRequestHeaders: false));
+
+  ApbAudioPlayerHandler.withPlayerFactory(this._playerFactory);
+
+  Future<void> releaseForRecovery() async {
+    final player = _audioPlayer;
+    final stream = _psStream;
+    _audioPlayer = null;
+    _psStream = null;
+    _playlist.clear();
+    stream?.dispose();
+    await player?.dispose().timeout(const Duration(seconds: 2));
+  }
+
+  Future<AudioPlayer?> replaceForRecovery(
+    List<ApbPlayableAudio> tracks,
+    bool Function() isCurrent,
+  ) async {
+    await releaseForRecovery();
+    if (!isCurrent()) return null;
+    final player = _playerFactory();
+    _audioPlayer = player;
+    _psStream = ApbPlayerStateStream._(player);
+    _playlist.addAll(tracks);
+    return player;
+  }
 
   factory ApbAudioPlayerHandler() {
     return _instance;

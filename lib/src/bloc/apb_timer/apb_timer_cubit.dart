@@ -8,7 +8,8 @@ ValueNotifier<DateTime?>? sleepTimer;
 class ApbTimerCubit extends Cubit<Duration> {
 
   StreamSubscription<Duration>? _tickerSubscription;
-  ApbTimerCubit() : super(Duration.zero);
+  final VoidCallback? onExpired;
+  ApbTimerCubit({this.onExpired}) : super(Duration.zero);
 
   Future<void> startTimer(Duration duration) async {
     emit(duration);
@@ -20,7 +21,10 @@ class ApbTimerCubit extends Cubit<Duration> {
     )
         .takeWhile((diff) => diff > Duration.zero).listen(
           (remaining) => emit(remaining),
-      onDone: () => emit(Duration.zero), // Player Position stream will handle stop timer
+      onDone: () {
+        emit(Duration.zero);
+        onExpired?.call();
+      }, // Player Position stream will handle stop timer
     );
   }
 
@@ -37,8 +41,8 @@ class ApbTimerCubit extends Cubit<Duration> {
   }
 
   @override
-  Future<void> close() {
-    stopTimer();
+  Future<void> close() async {
+    await _reset();
     return super.close();
   }
 }
